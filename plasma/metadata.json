@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "local.kineticlyrics",
+        "Name": "Kinetic Lyrics",
+        "Description": "KDE Plasma adapter for the Kinetic Lyrics wallpaper by Il-Kikkinu.",
+        "Icon": "preferences-desktop-wallpaper",
+        "Version": "1.6.1",
+        "Website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3837239839",
+        "Description[ru]": "Адаптер KDE Plasma для оригинальных обоев Il-Kikkinu."
+    },
+    "KPackageStructure": "Plasma/Wallpaper",
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

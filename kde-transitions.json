@@ -1,0 +1,58 @@
+[
+  {
+    "value": "kde-shutter",
+    "label": "Shutters"
+  },
+  {
+    "value": "kde-diagonal",
+    "label": "Diagonal sweep"
+  },
+  {
+    "value": "kde-accordion",
+    "label": "Accordion"
+  },
+  {
+    "value": "kde-pendulum",
+    "label": "Pendulum"
+  },
+  {
+    "value": "kde-elevator",
+    "label": "Elevator"
+  },
+  {
+    "value": "kde-glide",
+    "label": "Glide from edges"
+  },
+  {
+    "value": "kde-elastic",
+    "label": "Elastic"
+  },
+  {
+    "value": "kde-origami",
+    "label": "Origami"
+  },
+  {
+    "value": "kde-hinge",
+    "label": "Hinge"
+  },
+  {
+    "value": "kde-spread",
+    "label": "Spread from centre"
+  },
+  {
+    "value": "kde-magnet",
+    "label": "Magnet"
+  },
+  {
+    "value": "kde-drift",
+    "label": "Drift"
+  },
+  {
+    "value": "kde-boomerang",
+    "label": "Boomerang"
+  },
+  {
+    "value": "kde-aperture",
+    "label": "Aperture"
+  }
+]

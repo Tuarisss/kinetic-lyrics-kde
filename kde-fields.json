@@ -1,0 +1,170 @@
+{
+  "labels": {
+    "g_style": "Typography",
+    "g_camera": "Camera",
+    "g_colour": "Background and colours",
+    "g_lyrics": "Lyrics and sync",
+    "g_audio": "Audio and lighting",
+    "g_info": "Track card and clock",
+    "g_screens": "Screens",
+    "g_perf": "Performance",
+    "provider": "Fallback lyrics provider",
+    "offset": "Lyrics offset (ms, positive is earlier)",
+    "hudlift": "Vertical card inset (%)",
+    "infosize": "Track card size (%)",
+    "monitors": "Screen geometry (WxH@X,Y, :main or :off)"
+  },
+  "extra": {
+    "lighting": {
+      "type": "bool",
+      "order": 121.5,
+      "text": "Show spotlight",
+      "value": true
+    },
+    "wordglow": {
+      "type": "bool",
+      "order": 123.5,
+      "text": "Text glow",
+      "value": true
+    },
+    "spicy": {
+      "type": "bool",
+      "order": 117.5,
+      "text": "Prefer Spicy Lyrics",
+      "value": false
+    },
+    "fps": {
+      "type": "combo",
+      "order": 140.5,
+      "text": "Wallpaper update rate",
+      "value": 30,
+      "options": [
+        {
+          "value": 15,
+          "label": "15 FPS"
+        },
+        {
+          "value": 30,
+          "label": "30 FPS"
+        },
+        {
+          "value": 60,
+          "label": "60 FPS"
+        }
+      ]
+    },
+    "letterreveal": {
+      "type": "bool",
+      "order": 117.25,
+      "text": "Reveal text letter by letter",
+      "value": true
+    },
+    "g_idle": {
+      "type": "group",
+      "order": 138.2,
+      "text": "When Spotify is idle"
+    },
+    "idleimage": {
+      "type": "image",
+      "order": 138.4,
+      "text": "Custom idle wallpaper",
+      "condition": "restoreonpause.value == true",
+      "value": ""
+    },
+    "cardposition": {
+      "type": "combo",
+      "order": 127.5,
+      "text": "Track card position",
+      "condition": "showinfo.value == true",
+      "value": "bottom-left",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    "cardinset": {
+      "type": "slider",
+      "order": 127.75,
+      "text": "Horizontal card inset (%)",
+      "condition": "showinfo.value == true",
+      "value": 3.2,
+      "min": 0,
+      "max": 22,
+      "fraction": true
+    },
+    "pausefullscreen": {
+      "type": "bool",
+      "order": 141.5,
+      "text": "Pause behind fullscreen windows",
+      "value": true
+    },
+    "g_library": {
+      "type": "group",
+      "order": 142.5,
+      "text": "Local lyrics and presets"
+    },
+    "restoreonpause": {
+      "type": "bool",
+      "order": 138.3,
+      "text": "Restore previous wallpaper when Spotify pauses or stops",
+      "value": true
+    },
+    "steadyball": {
+      "type": "bool",
+      "order": 121.75,
+      "text": "Steady spotlight brightness",
+      "value": false,
+      "condition": "lighting.value == true"
+    },
+    "annotations": {
+      "type": "bool",
+      "order": 120.5,
+      "value": true,
+      "text": "Show lyric annotations"
+    },
+    "spotlightglide": {
+      "type": "slider",
+      "order": 121.9,
+      "value": 850,
+      "min": 250,
+      "max": 1600,
+      "step": 50,
+      "text": "Spotlight glide duration (ms)",
+      "condition": "lighting.value == true"
+    }
+  }
+}
