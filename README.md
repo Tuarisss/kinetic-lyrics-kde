@@ -2,7 +2,9 @@
 
 Animated Spotify lyrics on the KDE Plasma desktop. This independent adapter bundles the original Kinetic Lyrics web wallpaper and preview by **Il-Kikkinu**, with permission to redistribute them. Steam, Wallpaper Engine and Spicetify are unnecessary.
 
-![Original Kinetic Lyrics preview by Il-Kikkinu](workshop/preview.gif)
+![Letter-by-letter lyrics and animated transitions on the Plasma desktop](docs/demo.gif)
+
+Original wallpaper and preview by **Il-Kikkinu**. [Original preview](workshop/preview.gif).
 
 ## Features
 
