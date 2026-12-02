@@ -239,9 +239,56 @@
         };
     }
 
-    function annotation(text) {
-        const node = document.getElementById('kde-annotation');
-        if (node) node.textContent = text ? '(' + text + ')' : '';
+    let lastAnnotationSlot = -1;
+
+    function findNoteSpot(area, width, height, obstacles, previous) {
+        const margin = Math.min(42, Math.max(12, Math.min(area.width, area.height) * .045));
+        const right = Math.max(margin, area.width - margin - width);
+        const bottom = Math.max(margin, area.height - margin - height);
+        const middle = Math.max(margin, (area.height - height) / 2);
+        const overlap = (left, top, rect, gap) => {
+            const w = Math.max(0, Math.min(left + width, rect.right + gap) - Math.max(left, rect.left - gap));
+            const h = Math.max(0, Math.min(top + height, rect.bottom + gap) - Math.max(top, rect.top - gap));
+            return w * h;
+        };
+        return [[margin, margin], [right, margin], [right, bottom], [margin, bottom],
+                [margin, middle], [right, middle]]
+            .map(([x, y], slot) => ({
+                slot, x, y,
+                score: obstacles.reduce((sum, obstacle) => sum +
+                    overlap(area.left + x, area.top + y, obstacle, margin / 2), 0)
+                    + (slot === previous ? width * height * .08 : 0)
+                    + (slot > 3 ? width * height * .04 : 0),
+            }))
+            .reduce((best, candidate) => candidate.score < best.score ? candidate : best);
+    }
+
+    function annotation(text, line) {
+        const note = document.getElementById('kde-annotation');
+        if (!note) return;
+        note.textContent = text ? '(' + text + ')' : '';
+        if (!text || !settings.annotations) return;
+        const area = note.parentElement.getBoundingClientRect();
+        const occupied = [];
+        for (const id of ['info', 'status']) {
+            const item = document.getElementById(id);
+            if (item && getComputedStyle(item).visibility !== 'hidden' && item.getClientRects().length)
+                occupied.push(item.getBoundingClientRect());
+        }
+        for (const word of line?.U || []) {
+            if (word.deco || !word.geo) continue;
+            const box = word.el.closest('.box')?.getBoundingClientRect();
+            if (!box) continue;
+            const width = word.el.offsetWidth, height = word.el.offsetHeight;
+            const midX = box.left + word.geo.x, midY = box.top + word.geo.y;
+            occupied.push({ left: midX - width / 2, right: midX + width / 2,
+                top: midY - height / 2, bottom: midY + height / 2 });
+        }
+        const spot = findNoteSpot(area, note.offsetWidth, note.offsetHeight, occupied, lastAnnotationSlot);
+        lastAnnotationSlot = spot.slot;
+        note.style.left = spot.x + 'px';
+        note.style.top = spot.y + 'px';
+        note.style.textAlign = spot.x > area.width / 2 ? 'right' : 'left';
     }
 
     function positionOverlays(area) {
@@ -310,5 +357,5 @@
         }
     }
 
-    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, annotation, positionOverlays, moveLight };
+    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, annotation, findNoteSpot, positionOverlays, moveLight };
 })();

@@ -17,7 +17,7 @@ def wallpaper_html(source):
     annotation_end = source.find('/* ---------- mood:', annotation_start)
     if annotation_start >= 0 and annotation_end > annotation_start:
         source = (source[:annotation_start] +
-                  'function addAdlib(c,text,t0){kineticKde.annotation(text)}\n' +
+                  'function addAdlib(c,text,t0){if(!S.lineCtx.adlibOnly)kineticKde.annotation(text,c)}\n' +
                   source[annotation_end:])
     patches = {
         'function showLine(i){': 'function showLine(i){kineticKde.annotation("");',

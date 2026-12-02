@@ -128,7 +128,8 @@ html #light {
     position: absolute;
     top: 5%;
     left: 5%;
-    max-width: 46%;
+    width: max-content;
+    max-width: 42%;
     font: 550 clamp(13px, calc(var(--rh) * .027), 31px)/1.2 system-ui, sans-serif;
     overflow-wrap: anywhere;
     color: var(--text);
@@ -140,8 +141,6 @@ html #light {
     overflow: hidden;
 }
 #kde-annotation:empty, html.kde-hide-annotations #kde-annotation { display: none; }
-html[data-kde-card^="top-"] #kde-annotation { top: auto; bottom: 11%; }
-html[data-kde-card="middle-left"] #kde-annotation { left: auto; right: 5%; text-align: right; }
 html[data-kde-card="bottom-right"] #status { bottom: auto; top: 4%; }
 html #status { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html #kde-lyrics-credit { box-sizing: border-box; overflow-wrap: anywhere; }
