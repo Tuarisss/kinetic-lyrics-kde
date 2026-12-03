@@ -95,7 +95,6 @@
                 cardRight: getComputedStyle(document.getElementById('info')).right,
                 letterreveal: window.kineticKde.settings.letterreveal,
                 lightGlide: getComputedStyle(document.getElementById('light')).transitionDuration,
-                annotation: S.cur?.annotation?.textContent || '',
                 steadyBall: window.kineticKde.settings.steadyball,
                 ballOpacity: getComputedStyle(document.getElementById('light')).opacity,
                 source: S.src || '',

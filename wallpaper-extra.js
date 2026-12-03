@@ -1,5 +1,5 @@
 (() => {
-    const settings = { lighting: true, wordglow: true, fps: 30, spicy: false, letterreveal: true, annotations: true, steadyball: false };
+    const settings = { lighting: true, wordglow: true, fps: 30, spicy: false, letterreveal: true, steadyball: false };
     let lastFrame;
     let trackId = '';
     let trackKey = '';
@@ -35,12 +35,10 @@
     function apply(properties) {
         const oldSpicy = settings.spicy;
         const oldLetters = settings.letterreveal;
-        const oldAnnotations = settings.annotations;
         for (const key of Object.keys(settings)) {
             if (properties[key])
                 settings[key] = properties[key].value;
         }
-        document.documentElement.classList.toggle('kde-hide-annotations', !settings.annotations);
         if (properties.spotlightglide) {
             const ms = Number(properties.spotlightglide.value);
             if (Number.isFinite(ms))
@@ -71,7 +69,6 @@
             if (settings.lighting && !settings.steadyball && S.fxBase)
                 document.getElementById('light').style.opacity = S.fxBase;
         }
-        if (oldAnnotations !== settings.annotations) S.idx = -99;
         if (oldLetters !== settings.letterreveal) {
             S.idx = -99;
             S.ribFor = null;
@@ -255,55 +252,21 @@
         };
     }
 
-    function annotation(text, line, screens) {
-        const part = line?.P[0];
-        if (!text || !part || !settings.annotations) return;
-
-        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-        for (const word of line.U) {
-            if (word.deco || !part.cam.contains(word.el)) continue;
-            const angle = word.geo.r * Math.PI / 180;
-            const width = word.el.offsetWidth, height = word.el.offsetHeight;
-            const halfWidth = (width * Math.abs(Math.cos(angle)) + height * Math.abs(Math.sin(angle))) / 2;
-            const halfHeight = (height * Math.abs(Math.cos(angle)) + width * Math.abs(Math.sin(angle))) / 2;
-            left = Math.min(left, word.geo.x - halfWidth);
-            right = Math.max(right, word.geo.x + halfWidth);
-            top = Math.min(top, word.geo.y - halfHeight);
-            bottom = Math.max(bottom, word.geo.y + halfHeight);
+    function stripParentheses(text) {
+        const group = /\([^()（）]*\)|（[^()（）]*）/g;
+        let clean = text.replace(group, ' ');
+        while (group.test(clean)) {
+            clean = clean.replace(group, ' ');
         }
-        if (!Number.isFinite(left)) return;
+        return clean === text ? text : clean.replace(/\s+/g, ' ').trim();
+    }
 
-        const {scr, cam} = part;
-        const center = (left + right) / 2;
-        const midY = (top + bottom) / 2;
-        const screen = screens.find(({x, y, w, h}) =>
-            scr.x + center >= x && scr.x + center < x + w &&
-            scr.y + midY >= y && scr.y + midY < y + h) || scr;
-        const margin = Math.min(24, Math.max(8, Math.min(screen.w, screen.h) * .025));
-        const gap = Math.min(22, Math.max(7, screen.h * .018));
-
-        const note = document.createElement('div');
-        note.className = 'kde-annotation';
-        note.textContent = '(' + text + ')';
-        note.style.maxWidth = Math.max(1, Math.min(screen.w * .72, screen.w - 2 * margin)) + 'px';
-        note.style.fontSize = Math.min(29, Math.max(13, screen.h * .026)) + 'px';
-        cam.appendChild(note);
-
-        const screenLeft = screen.x - scr.x + margin;
-        const screenTop = screen.y - scr.y + margin;
-        const screenBottom = screen.y - scr.y + screen.h - margin;
-        const x = Math.max(screenLeft, Math.min(center - note.offsetWidth / 2,
-            screenLeft + screen.w - 2 * margin - note.offsetWidth));
-        const desiredTop = bottom + gap;
-        const lastTop = screenBottom - note.offsetHeight;
-        const lift = Math.min(Math.max(0, desiredTop - lastTop), Math.max(0, top - screenTop));
-        // Reserve room below a low composition while keeping its first word on screen.
-        if (lift) cam.closest('.box').style.top = (scr.y - lift) + 'px';
-        note.style.left = x + 'px';
-        note.style.top = Math.min(desiredTop, lastTop + lift) + 'px';
-        line.annotation = note;
-        // Apply the initial opacity before the timing loop makes it visible.
-        note.getBoundingClientRect();
+    function withoutBackingVocals(line) {
+        const text = stripParentheses(line.text || '');
+        if (line.text && !text) return null;
+        const translation = line.translation && stripParentheses(line.translation);
+        return text !== (line.text || '') ?
+            { ...line, text, translation, wt: null, lt: null } : { ...line, translation };
     }
 
     function positionOverlays(area) {
@@ -372,5 +335,5 @@
         }
     }
 
-    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, annotation, positionOverlays, moveLight };
+    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, withoutBackingVocals, positionOverlays, moveLight };
 })();

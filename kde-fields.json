@@ -144,12 +144,6 @@
       "value": false,
       "condition": "lighting.value == true"
     },
-    "annotations": {
-      "type": "bool",
-      "order": 120.5,
-      "value": true,
-      "text": "Show lyric annotations"
-    },
     "spotlightglide": {
       "type": "slider",
       "order": 121.9,

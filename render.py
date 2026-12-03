@@ -11,22 +11,20 @@ def wallpaper_html(source):
         '<div id="kde-companion-translation"></div><div id="kde-companion-next"></div></section></div>', 1)
     source = source.replace('<div id="enext" class="f-black"></div>', '<div id="enext" class="f-black"></div>'
         '<progress id="kde-cover-progress" max="1" value="0"></progress>', 1)
-    annotation_start = source.find('function addAdlib(')
-    annotation_end = source.find('/* ---------- mood:', annotation_start)
-    if annotation_start >= 0 and annotation_end > annotation_start:
-        source = (source[:annotation_start] +
-                  'function addAdlib(c,text,t0){kineticKde.annotation(text,c,S.screens)}\n' +
-                  source[annotation_end:])
+    adlib_start = source.find('    // ad-libs:')
+    adlib_end = source.find('    // very long lines', adlib_start)
+    if adlib_start >= 0 and adlib_end > adlib_start:
+        source = source[:adlib_start] + source[adlib_end:]
     patches = {
-        'function retire(c){\n  if(!c)return;':
-            'function retire(c){\n  if(!c)return;\n  c.annotation?.classList.remove("is-visible");',
+        '  const src=[];for(const L0 of lines){const pv=src[src.length-1];':
+            '  const src=[];for(const raw of lines){\n'
+            '    const L0=kineticKde.withoutBackingVocals(raw);if(!L0)continue;\n'
+            '    const pv=src[src.length-1];',
+        '  if(i>=0&&S.lineCtx.adlib)addAdlib(S.cur,S.lineCtx.adlib,t0);\n': '',
         "if(c.spans)for(const sp of c.spans)sp.el.classList.add('on')":
             "if(c.spans)for(const sp of c.spans){kineticKde.revealLetters(sp,Infinity);sp.el.classList.add('on')}",
         "if(c)for(const sp of c.spans)sp.el.classList.add('on');":
             "if(c)for(const sp of c.spans){kineticKde.revealLetters(sp,Infinity);sp.el.classList.add('on')}",
-        '  const c=S.cur;if(!c)return;\n  const kickNow=':
-            '  const c=S.cur;if(!c)return;\n'
-            '  c.annotation?.classList.toggle("is-visible",p>=c.start);\n  const kickNow=',
         "  if(!VIS.main){retire(S.cur);S.cur=null}":
             "  kineticKde.positionOverlays(VIS.main?S.hud:null);"
             "if(!VIS.main){retire(S.cur);S.cur=null}",
@@ -112,8 +110,6 @@ def wallpaper_html(source):
             'kineticKde.revealLetters(sp,p);const on=p>=sp.t;',
         'pv.wt=(pv.wt&&L0.wt)?pv.wt.concat(L0.wt):null;':
             'pv.wt=(pv.wt&&L0.wt)?pv.wt.concat(L0.wt):null;pv.lt=(pv.lt&&L0.lt)?pv.lt.concat(L0.lt):null;',
-        'if(L.wt)L.wt=null}else':
-            'if(L.wt)L.wt=null;L.lt=null}else',
         'wt:L.wt&&L.wt.length===w.length?L.wt.slice(0,h):null':
             'lt:L.lt&&L.lt.length===w.length?L.lt.slice(0,h):null,wt:L.wt&&L.wt.length===w.length?L.wt.slice(0,h):null',
         'wt:L.wt&&L.wt.length===w.length?L.wt.slice(h):null':

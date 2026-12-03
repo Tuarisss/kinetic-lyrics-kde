@@ -124,30 +124,6 @@ html.kde-steady-ball.kde-ball-active #light {
 html #light {
     transition: transform var(--kde-spotlight-glide, 850ms) cubic-bezier(.22,.72,.24,1);
 }
-.kde-annotation {
-    position: absolute;
-    width: max-content;
-    font: 550 1rem/1.2 system-ui, sans-serif;
-    text-align: center;
-    overflow-wrap: anywhere;
-    color: var(--text);
-    text-shadow: 0 2px 6px #000b;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity .2s ease, transform .34s cubic-bezier(.2,.8,.25,1);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-}
-.kde-annotation.is-visible {
-    opacity: .8;
-    transform: translateY(0);
-}
-html.kde-hide-annotations .kde-annotation { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) {
-    .kde-annotation { transform: none; transition: none; }
-}
 html[data-kde-card="bottom-right"] #status { bottom: auto; top: 4%; }
 html #status { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html #kde-lyrics-credit { box-sizing: border-box; overflow-wrap: anywhere; }

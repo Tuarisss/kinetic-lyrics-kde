@@ -9,7 +9,7 @@ Original wallpaper and preview by **Il-Kikkinu**. [Original preview](workshop/pr
 ## Features
 
 - Letter-by-letter lyric reveal with a mix of original and added transitions.
-- Adjustable track card, screen-safe annotations, and separate controls for moving light, pulsing, and text glow.
+- Adjustable track card and separate controls for moving light, pulsing, and text glow.
 - Monitor roles for the animated scene, portrait lyric feed, translation when the source provides it, or cover with progress.
 - Local LRC and TTML imports, per-track styles and album presets.
 - A smooth return to the previous wallpaper on Spotify pause or stop.
@@ -39,7 +39,7 @@ For the version installed through KDE Store, run the one-time setup command show
 Open Plasma's wallpaper settings and use **Get New Plugins…** to update Kinetic Lyrics. For a manual update, download the latest bundled archive and run this command from the directory containing it:
 
 ```bash
-kpackagetool6 --type Plasma/Wallpaper --upgrade ./kinetic-lyrics-kde-store-1.6.4-bundled.tar.gz
+kpackagetool6 --type Plasma/Wallpaper --upgrade ./kinetic-lyrics-kde-store-1.6.5-bundled.tar.gz
 ```
 
 Run the setup script again as your desktop user. It updates the local lyrics service.
