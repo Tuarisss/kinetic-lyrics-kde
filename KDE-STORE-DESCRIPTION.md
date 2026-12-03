@@ -13,3 +13,5 @@ Kinetic typography on your KDE desktop, synced to the current track in desktop S
 Steam and Wallpaper Engine are unnecessary. After installing the package, run the one-time setup command shown in the wallpaper settings. The bundled `contents/setup/README.md` lists the runtime dependencies and terminal instructions. Re-run setup after store updates.
 
 Before submitting, choose the license for your adapter code separately from the permission covering the original wallpaper files.
+
+For updates, see [Update an existing installation](README.md#update-an-existing-installation).

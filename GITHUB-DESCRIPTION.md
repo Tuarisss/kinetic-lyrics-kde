@@ -22,3 +22,5 @@ Original wallpaper and preview by **Il-Kikkinu**. [Steam Workshop](https://steam
 ## Publishing note
 
 Choose a license for your adapter code before publishing. The original wallpaper and preview are bundled under the author's permission and should be excluded from a blanket adapter-code license.
+
+For updates, see [Update an existing installation](README.md#update-an-existing-installation).

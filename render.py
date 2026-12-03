@@ -11,19 +11,25 @@ def wallpaper_html(source):
         '<div id="kde-companion-translation"></div><div id="kde-companion-next"></div></section></div>', 1)
     source = source.replace('<div id="enext" class="f-black"></div>', '<div id="enext" class="f-black"></div>'
         '<progress id="kde-cover-progress" max="1" value="0"></progress>', 1)
-    source = source.replace('<div id="hud" class="reg">', '<div id="hud" class="reg">'
-        '<div id="kde-annotation"></div>', 1)
     annotation_start = source.find('function addAdlib(')
     annotation_end = source.find('/* ---------- mood:', annotation_start)
     if annotation_start >= 0 and annotation_end > annotation_start:
         source = (source[:annotation_start] +
-                  'function addAdlib(c,text,t0){if(!S.lineCtx.adlibOnly)kineticKde.annotation(text,c)}\n' +
+                  'function addAdlib(c,text,t0){kineticKde.annotation(text,c,S.screens)}\n' +
                   source[annotation_end:])
     patches = {
-        'function showLine(i){': 'function showLine(i){kineticKde.annotation("");',
+        'function retire(c){\n  if(!c)return;':
+            'function retire(c){\n  if(!c)return;\n  c.annotation?.classList.remove("is-visible");',
+        "if(c.spans)for(const sp of c.spans)sp.el.classList.add('on')":
+            "if(c.spans)for(const sp of c.spans){kineticKde.revealLetters(sp,Infinity);sp.el.classList.add('on')}",
+        "if(c)for(const sp of c.spans)sp.el.classList.add('on');":
+            "if(c)for(const sp of c.spans){kineticKde.revealLetters(sp,Infinity);sp.el.classList.add('on')}",
+        '  const c=S.cur;if(!c)return;\n  const kickNow=':
+            '  const c=S.cur;if(!c)return;\n'
+            '  c.annotation?.classList.toggle("is-visible",p>=c.start);\n  const kickNow=',
         "  if(!VIS.main){retire(S.cur);S.cur=null}":
             "  kineticKde.positionOverlays(VIS.main?S.hud:null);"
-            "if(!VIS.main){kineticKde.annotation('');retire(S.cur);S.cur=null}",
+            "if(!VIS.main){retire(S.cur);S.cur=null}",
         "L.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;":
             'kineticKde.moveLight(L,x,y,S.screens);',
 
@@ -84,18 +90,22 @@ def wallpaper_html(source):
             "if(th==='wipe'||th==='rise'||th==='split'||th==='iris'||"
             "['kde-shutter','kde-diagonal','kde-aperture'].includes(th))",
         'function build(words,times,lineT,lineDur,custom){':
-            'function build(words,times,lineT,lineDur,custom,lyric){',
+            'function build(words,times,lineT,lineDur,custom,lyric){\n'
+            '  const lineEnd=lineDur>0?lineT+lineDur:(S.dur>lineT&&lineT>=0?S.dur:Infinity);',
         'if(TH.letters&&!u.deco){':
             'if(TH.letters&&!u.deco&&!(lyric&&kineticKde.settings.letterreveal)){',
         'spans.push({el:sp,t:times[id],w:words[id],i:id,next:times[id+1]??null})':
-            'const span={el:sp,t:times[id],w:words[id],i:id,next:times[id+1]??(lineT+lineDur)};'
+            'const nextWord=times[id+1]>times[id]?times[id+1]:Infinity;'
+            'const span={el:sp,t:times[id],w:words[id],i:id,next:Math.min(nextWord,lineEnd)};'
             'if(lyric)kineticKde.prepareLetters(span,lyric.lt?.[id]);spans.push(span)',
         'S.cur=build(words,times,t0,i>=0&&S.lines[i+1]?S.lines[i+1].t-t0:0)':
             'S.cur=build(words,times,t0,i>=0&&S.lines[i+1]?S.lines[i+1].t-t0:0,undefined,S.lines[i])',
         "s.el.classList.toggle('on',vis);":
             "kineticKde.revealLetters(s,p);s.el.classList.toggle('on',vis);",
         'return{el:sp,t:times[j]}});':
-            'return{el:sp,t:times[j],w,next:times[j+1]??nx?.t,hint:L.lt?.[j]}});',
+            'const nextWord=times[j+1]>times[j]?times[j+1]:Infinity;'
+            'const lineEnd=nx?.t??(S.dur>L.t?S.dur:Infinity);'
+            'return{el:sp,t:times[j],w,next:Math.min(nextWord,lineEnd),hint:L.lt?.[j]}});',
         'for(const sp of L.spans){const on=p>=sp.t;':
             'for(const sp of L.spans){'
             'if(kineticKde.settings.letterreveal&&p>=sp.t&&!sp.lettersChecked)kineticKde.prepareLetters(sp,sp.hint);'

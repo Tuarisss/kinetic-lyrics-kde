@@ -35,6 +35,7 @@
     function apply(properties) {
         const oldSpicy = settings.spicy;
         const oldLetters = settings.letterreveal;
+        const oldAnnotations = settings.annotations;
         for (const key of Object.keys(settings)) {
             if (properties[key])
                 settings[key] = properties[key].value;
@@ -70,6 +71,7 @@
             if (settings.lighting && !settings.steadyball && S.fxBase)
                 document.getElementById('light').style.opacity = S.fxBase;
         }
+        if (oldAnnotations !== settings.annotations) S.idx = -99;
         if (oldLetters !== settings.letterreveal) {
             S.idx = -99;
             S.ribFor = null;
@@ -134,10 +136,24 @@
         const letters = graphemes(span.w);
         if (letters.length < 1)
             return;
-        const duration = Number.isFinite(span.next) && span.next > span.t ?
-            Math.min(1.1, span.next - span.t) : 0.26;
-        const times = hint?.text === span.w && hint.times.length === letters.length ?
-            hint.times : letters.map((_, index) => span.t + index * duration / letters.length);
+        const available = Math.max(0, span.next - span.t);
+        // Keep the completed word visible for a frame before the next word or line.
+        const end = Number.isFinite(available) ?
+            span.t + available - Math.min(available / 3, 1.5 / settings.fps) : Infinity;
+        let times;
+        if (hint?.text === span.w && hint.times?.length === letters.length &&
+            hint.times.every(Number.isFinite)) {
+            let previous = span.t;
+            times = hint.times.map(time => (previous = Math.max(time, previous)));
+            const last = times[times.length - 1];
+            if (last > end) {
+                const scale = (end - span.t) / (last - span.t);
+                times = times.map(time => span.t + (time - span.t) * scale);
+            }
+        } else {
+            const duration = Number.isFinite(end) ? Math.min(1.1, end - span.t) : .26;
+            times = letters.map((_, index) => span.t + index * duration / letters.length);
+        }
         const fragment = document.createDocumentFragment();
         const nodes = letters.map(letter => {
             const node = document.createElement('span');
@@ -239,56 +255,55 @@
         };
     }
 
-    let lastAnnotationSlot = -1;
+    function annotation(text, line, screens) {
+        const part = line?.P[0];
+        if (!text || !part || !settings.annotations) return;
 
-    function findNoteSpot(area, width, height, obstacles, previous) {
-        const margin = Math.min(42, Math.max(12, Math.min(area.width, area.height) * .045));
-        const right = Math.max(margin, area.width - margin - width);
-        const bottom = Math.max(margin, area.height - margin - height);
-        const middle = Math.max(margin, (area.height - height) / 2);
-        const overlap = (left, top, rect, gap) => {
-            const w = Math.max(0, Math.min(left + width, rect.right + gap) - Math.max(left, rect.left - gap));
-            const h = Math.max(0, Math.min(top + height, rect.bottom + gap) - Math.max(top, rect.top - gap));
-            return w * h;
-        };
-        return [[margin, margin], [right, margin], [right, bottom], [margin, bottom],
-                [margin, middle], [right, middle]]
-            .map(([x, y], slot) => ({
-                slot, x, y,
-                score: obstacles.reduce((sum, obstacle) => sum +
-                    overlap(area.left + x, area.top + y, obstacle, margin / 2), 0)
-                    + (slot === previous ? width * height * .08 : 0)
-                    + (slot > 3 ? width * height * .04 : 0),
-            }))
-            .reduce((best, candidate) => candidate.score < best.score ? candidate : best);
-    }
-
-    function annotation(text, line) {
-        const note = document.getElementById('kde-annotation');
-        if (!note) return;
-        note.textContent = text ? '(' + text + ')' : '';
-        if (!text || !settings.annotations) return;
-        const area = note.parentElement.getBoundingClientRect();
-        const occupied = [];
-        for (const id of ['info', 'status']) {
-            const item = document.getElementById(id);
-            if (item && getComputedStyle(item).visibility !== 'hidden' && item.getClientRects().length)
-                occupied.push(item.getBoundingClientRect());
-        }
-        for (const word of line?.U || []) {
-            if (word.deco || !word.geo) continue;
-            const box = word.el.closest('.box')?.getBoundingClientRect();
-            if (!box) continue;
+        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+        for (const word of line.U) {
+            if (word.deco || !part.cam.contains(word.el)) continue;
+            const angle = word.geo.r * Math.PI / 180;
             const width = word.el.offsetWidth, height = word.el.offsetHeight;
-            const midX = box.left + word.geo.x, midY = box.top + word.geo.y;
-            occupied.push({ left: midX - width / 2, right: midX + width / 2,
-                top: midY - height / 2, bottom: midY + height / 2 });
+            const halfWidth = (width * Math.abs(Math.cos(angle)) + height * Math.abs(Math.sin(angle))) / 2;
+            const halfHeight = (height * Math.abs(Math.cos(angle)) + width * Math.abs(Math.sin(angle))) / 2;
+            left = Math.min(left, word.geo.x - halfWidth);
+            right = Math.max(right, word.geo.x + halfWidth);
+            top = Math.min(top, word.geo.y - halfHeight);
+            bottom = Math.max(bottom, word.geo.y + halfHeight);
         }
-        const spot = findNoteSpot(area, note.offsetWidth, note.offsetHeight, occupied, lastAnnotationSlot);
-        lastAnnotationSlot = spot.slot;
-        note.style.left = spot.x + 'px';
-        note.style.top = spot.y + 'px';
-        note.style.textAlign = spot.x > area.width / 2 ? 'right' : 'left';
+        if (!Number.isFinite(left)) return;
+
+        const {scr, cam} = part;
+        const center = (left + right) / 2;
+        const midY = (top + bottom) / 2;
+        const screen = screens.find(({x, y, w, h}) =>
+            scr.x + center >= x && scr.x + center < x + w &&
+            scr.y + midY >= y && scr.y + midY < y + h) || scr;
+        const margin = Math.min(24, Math.max(8, Math.min(screen.w, screen.h) * .025));
+        const gap = Math.min(22, Math.max(7, screen.h * .018));
+
+        const note = document.createElement('div');
+        note.className = 'kde-annotation';
+        note.textContent = '(' + text + ')';
+        note.style.maxWidth = Math.max(1, Math.min(screen.w * .72, screen.w - 2 * margin)) + 'px';
+        note.style.fontSize = Math.min(29, Math.max(13, screen.h * .026)) + 'px';
+        cam.appendChild(note);
+
+        const screenLeft = screen.x - scr.x + margin;
+        const screenTop = screen.y - scr.y + margin;
+        const screenBottom = screen.y - scr.y + screen.h - margin;
+        const x = Math.max(screenLeft, Math.min(center - note.offsetWidth / 2,
+            screenLeft + screen.w - 2 * margin - note.offsetWidth));
+        const desiredTop = bottom + gap;
+        const lastTop = screenBottom - note.offsetHeight;
+        const lift = Math.min(Math.max(0, desiredTop - lastTop), Math.max(0, top - screenTop));
+        // Reserve room below a low composition while keeping its first word on screen.
+        if (lift) cam.closest('.box').style.top = (scr.y - lift) + 'px';
+        note.style.left = x + 'px';
+        note.style.top = Math.min(desiredTop, lastTop + lift) + 'px';
+        line.annotation = note;
+        // Apply the initial opacity before the timing loop makes it visible.
+        note.getBoundingClientRect();
     }
 
     function positionOverlays(area) {
@@ -357,5 +372,5 @@
         }
     }
 
-    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, annotation, findNoteSpot, positionOverlays, moveLight };
+    window.kineticKde = { settings, setTrack, apply, allowFrame, credit, lyrics, prepareLetters, revealLetters, newTransitions, localLyrics, updateCompanion, annotation, positionOverlays, moveLight };
 })();
