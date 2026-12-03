@@ -7,14 +7,32 @@ WallpaperItem {
     id: root
     readonly property string connector: Screen.name
     readonly property var options: Settings.options(configuration.Options)
-    property var outputs: ({})
+    readonly property var outputs: {
+        const monitors = Object.create(null)
+        const screens = Application.screens
+        for (let i = 0; i < screens.length; ++i) {
+            const screen = screens[i]
+            monitors[screen.name] = { x: screen.virtualX, y: screen.virtualY,
+                                      width: screen.width, height: screen.height, primary: i === 0 }
+        }
+        return monitors
+    }
+    property var wallpapers: ({})
+    property bool serviceOnline: false
     property bool playing: false
     property var trackStyle: ({})
-    property var fullscreenScreens: []
-    readonly property bool covered: options.pausefullscreen && fullscreenScreens.includes(connector)
     property bool loaded: false
-    readonly property bool showKinetic: !covered && (playing || !options.restoreonpause)
+    readonly property bool showKinetic: serviceOnline && (playing || !options.restoreonpause)
     readonly property var activeOutput: outputs[connector]
+    readonly property var previousWallpaper: {
+        const output = activeOutput
+        if (!output)
+            return null
+        const geometry = [output.x, output.y, output.width, output.height].join(",")
+        return wallpapers.byGeometry?.[geometry] ?? null
+    }
+    readonly property string idleSource: options.idleimage || previousWallpaper?.image
+                                         || wallpapers.default || ""
     readonly property bool spanning: options.layoutmode === "multi" && !!activeOutput && Object.keys(outputs).length > 1
     readonly property var bounds: Settings.bounds(outputs)
 
@@ -53,21 +71,24 @@ WallpaperItem {
         Text {
             anchors.centerIn: parent
             width: Math.min(parent.width * .76, 550)
-            visible: !Settings.base
+            visible: !Settings.base || (!root.idleSource && !root.loaded)
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             color: "#e5e3ee"
             font.pixelSize: 17
-            text: qsTr("Kinetic Lyrics by Il-Kikkinu. Run install.sh from the adapter source to connect your Workshop copy.")
+            text: Settings.base ? (root.serviceOnline
+                ? (root.showKinetic ? qsTr("Loading Kinetic Lyrics…") : qsTr("Play a song in the Spotify desktop app."))
+                : qsTr("The Kinetic Lyrics service is unavailable. Run setup again from the wallpaper settings."))
+                : qsTr("Kinetic Lyrics by Il-Kikkinu. Run install.sh from the adapter source to connect your Workshop copy.")
         }
 
         Image {
             anchors.fill: parent
-            source: root.options.idleimage || root.activeOutput?.previousImage || ""
+            source: root.idleSource
             asynchronous: true
             autoTransform: true
             fillMode: root.options.idleimage ? Image.PreserveAspectCrop :
-                Number(root.activeOutput?.previousFill ?? Image.PreserveAspectCrop)
+                Number(root.previousWallpaper?.fill ?? Image.PreserveAspectCrop)
             sourceSize.width: Math.max(1, Math.ceil(width * Screen.devicePixelRatio))
             sourceSize.height: Math.max(1, Math.ceil(height * Screen.devicePixelRatio))
         }
@@ -128,9 +149,7 @@ WallpaperItem {
         triggeredOnStart: true
         onTriggered: root.fetchState("playback", state => {
             root.playing = state?.playing ?? false
-            const outputs = state?.fullscreen || []
-            if (JSON.stringify(root.fullscreenScreens) !== JSON.stringify(outputs))
-                root.fullscreenScreens = outputs
+            root.serviceOnline = !!state
             const style = state?.style || ({})
             if (JSON.stringify(root.trackStyle) !== JSON.stringify(style))
                 root.trackStyle = style
@@ -141,9 +160,9 @@ WallpaperItem {
         repeat: true
         running: !!Settings.base
         triggeredOnStart: true
-        onTriggered: root.fetchState("screens", state => {
-            if (state && JSON.stringify(root.outputs) !== JSON.stringify(state))
-                root.outputs = state
+        onTriggered: root.fetchState("wallpapers", state => {
+            if (state && JSON.stringify(root.wallpapers) !== JSON.stringify(state))
+                root.wallpapers = state
         })
     }
 }

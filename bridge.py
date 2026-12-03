@@ -18,7 +18,6 @@ from pathlib import Path
 
 import dbus
 
-import fullscreen
 from library import Library, track_keys
 
 from render import wallpaper_html
@@ -44,7 +43,7 @@ print(JSON.stringify(desktops().filter(d => d.wallpaperPlugin === 'local.kinetic
 PATH = '/org/mpris/MediaPlayer2'
 AUDIO = (0, [0] * 128)
 MEDIA = {}
-SCREENS = {}
+WALLPAPERS = {}
 RENDERS = {}
 ART = None
 ART_CACHE = {}
@@ -229,37 +228,31 @@ def default_wallpaper():
         return 'Next'
 
 
-def screens_loop():
-    global SCREENS
+def wallpapers_loop():
+    global WALLPAPERS
     bus = dbus.SessionBus()
     default_image = default_wallpaper()
     while True:
-        try:
-            result = subprocess.check_output(['kscreen-doctor', '-j'], timeout=3)
-            outputs = sorted(json.loads(result)['outputs'], key=lambda screen: screen['priority'])
-            screens = {}
-            previous = previous_wallpapers(bus)
-            for screen in outputs:
-                if not screen['enabled'] or not screen['connected']:
-                    continue
-                scale = screen['scale']
-                screens[screen['name']] = {
-                    'x': screen['pos']['x'], 'y': screen['pos']['y'],
-                    'width': round(screen['size']['width'] / scale),
-                    'height': round(screen['size']['height'] / scale),
-                    'primary': screen['priority'] == 1,
-                }
-                output = screens[screen['name']]
-                geometry = tuple(output[key] for key in ('x', 'y', 'width', 'height'))
-                image, fill = previous.get(geometry, ('', 2))
-                output['previousImage'] = image_uri(image, *geometry[2:]) or image_uri(
-                    default_image, *geometry[2:],
-                )
-                output['previousFill'] = fill
-            SCREENS = screens
-        except (OSError, KeyError, ValueError, subprocess.SubprocessError):
-            pass
+        previous = previous_wallpapers(bus)
+        WALLPAPERS = {'default': image_uri(default_image, 1920, 1080), 'byGeometry': {
+            ','.join(map(str, geometry)): {
+                'image': image_uri(image, *geometry[2:]) or image_uri(default_image, *geometry[2:]),
+                'fill': fill,
+            }
+            for geometry, (image, fill) in previous.items()
+        }}
         time.sleep(5)
+
+
+def unload_legacy_fullscreen_script():
+    try:
+        scripting = dbus.Interface(dbus.SessionBus().get_object('org.kde.KWin', '/Scripting'),
+                                   'org.kde.kwin.Scripting')
+        plugin = 'local.kineticlyrics.fullscreen'
+        if scripting.isScriptLoaded(plugin, timeout=2):
+            scripting.unloadScript(plugin, timeout=2)
+    except dbus.DBusException:
+        pass
 
 
 def audio_loop():
@@ -415,8 +408,7 @@ class Handler(BaseHTTPRequestHandler):
         elif route == 'playback':
             media = MEDIA
             _, style = LIBRARY.record(media)
-            self.send_json({'playing': media.get('state') == 'Playing', 'style': style,
-                            'fullscreen': fullscreen.OUTPUTS, 'fullscreenReady': fullscreen.READY})
+            self.send_json({'playing': media.get('state') == 'Playing', 'style': style})
         elif route == 'library':
             media = MEDIA
             key, album = track_keys(media)
@@ -432,8 +424,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(lyrics)
             else:
                 self.send_error(404)
-        elif route == 'screens':
-            self.send_json(SCREENS)
+        elif route == 'wallpapers':
+            self.send_json(WALLPAPERS)
         elif route == 'art' and ART and args.get('url') == [ART[0]]:
             self.send_data(200, ART[1], ART[2], 'private, max-age=86400')
         elif route == 'stream':
@@ -448,9 +440,8 @@ class Handler(BaseHTTPRequestHandler):
             current_audio = AUDIO
             self.send_json({
                 'state': MEDIA.get('state'), 'position': MEDIA.get('position'),
-                'fullscreen': fullscreen.OUTPUTS, 'fullscreenReady': fullscreen.READY,
                 'cover': MEDIA.get('cover'), 'audio_frames': current_audio[0],
-                'audio_peak': max(current_audio[1]), 'screens': SCREENS,
+                'audio_peak': max(current_audio[1]), 'wallpapers': WALLPAPERS,
                 'renders': {tag: value for tag, (timestamp, value) in RENDERS.copy().items()
                             if time.monotonic() - timestamp <= 12},
             })
@@ -555,8 +546,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    threading.Thread(target=fullscreen.run, args=(ROOT,), daemon=True).start()
-    for worker in (media_loop, screens_loop, audio_loop):
+    for worker in (media_loop, wallpapers_loop, audio_loop, unload_legacy_fullscreen_script):
         threading.Thread(target=worker, daemon=True).start()
     with ThreadingHTTPServer(('127.0.0.1', 39373), Handler) as server:
         server.serve_forever()

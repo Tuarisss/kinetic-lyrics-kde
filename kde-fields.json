@@ -126,12 +126,6 @@
       "max": 22,
       "fraction": true
     },
-    "pausefullscreen": {
-      "type": "bool",
-      "order": 141.5,
-      "text": "Pause behind fullscreen windows",
-      "value": true
-    },
     "g_library": {
       "type": "group",
       "order": 142.5,

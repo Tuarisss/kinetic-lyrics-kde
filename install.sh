@@ -33,13 +33,13 @@ if [[ ! -f "${project:-}/index.html" || ! -f "${project:-}/project.json" ]]; the
 fi
 project=$(cd -- "$project" && pwd -P)
 
-for command in python kpackagetool6 kscreen-doctor parec systemctl; do
+for command in python kpackagetool6 parec systemctl; do
     command -v "$command" >/dev/null || {
         printf 'Missing dependency: %s\n' "$command" >&2
         exit 1
     }
 done
-python -c 'import dbus; from gi.repository import GLib'
+python -c 'import dbus'
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
@@ -122,7 +122,7 @@ WantedBy=graphical-session.target
 ''')
 PY
 
-install -m 600 -- "$src/"{bridge.py,adapter.js,render.py,wallpaper-extra.js,wallpaper-extra.css,library.py,fullscreen.py,kwin-fullscreen.js} "$app/"
+install -m 600 -- "$src/"{bridge.py,adapter.js,render.py,wallpaper-extra.js,wallpaper-extra.css,library.py} "$app/"
 install -m 600 -- "$project/index.html" "$app/workshop-fallback.html"
 install -m 644 -- "$stage/kinetic-lyrics-kde.service" "$unit_dir/"
 

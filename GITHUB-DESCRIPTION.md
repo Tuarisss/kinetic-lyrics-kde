@@ -13,7 +13,7 @@ Kinetic Lyrics for KDE Plasma 1.6.1
 
 Kinetic Lyrics brings Il-Kikkinu's animated typography to the Plasma 6 desktop. The release includes the original wallpaper and preview with the author's permission. Steam and Wallpaper Engine are unnecessary.
 
-Highlights include letter-by-letter reveal, mixed transitions, monitor-specific roles, local LRC and TTML imports, track and album presets, and smooth wallpaper switching when Spotify pauses. A KWin integration suspends rendering on displays covered by fullscreen windows.
+Highlights include letter-by-letter reveal, mixed transitions, monitor-specific roles, local LRC and TTML imports, track and album presets, and smooth wallpaper switching when Spotify pauses.
 
 Download or clone the full source, install the runtime dependencies listed in `README.md`, and run `bash install.sh`. Then select **Kinetic Lyrics** in Plasma’s wallpaper settings.
 

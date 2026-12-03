@@ -12,14 +12,14 @@ Original wallpaper and preview by **Il-Kikkinu**. [Original preview](workshop/pr
 - Adjustable track card, screen-safe annotations, and separate controls for moving light, pulsing, and text glow.
 - Monitor roles for the animated scene, portrait lyric feed, translation when the source provides it, or cover with progress.
 - Local LRC and TTML imports, per-track styles and album presets.
-- A smooth return to the previous wallpaper on Spotify pause or stop, plus per-screen rendering suspension under fullscreen windows.
+- A smooth return to the previous wallpaper on Spotify pause or stop.
 
 ## Install on Arch Linux with Plasma 6
 
 Install the runtime dependencies:
 
 ```bash
-sudo pacman -Syu --needed python-dbus python-gobject qt6-webengine qt6-webchannel qt6-tools kpackage kdeclarative libkscreen libpulse
+sudo pacman -Syu --needed python-dbus qt6-webengine qt6-webchannel qt6-tools kpackage kdeclarative libpulse
 ```
 
 Open a terminal in the extracted or cloned repository and run as your desktop user:

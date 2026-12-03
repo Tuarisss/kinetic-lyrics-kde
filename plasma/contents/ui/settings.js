@@ -5,7 +5,7 @@ var base = "";
 var properties = [];
 
 function options() {
-    return { layoutmode: "single", restoreonpause: true, pausefullscreen: true };
+    return { layoutmode: "single", restoreonpause: true };
 }
 
 function bounds() {
